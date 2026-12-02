@@ -118,7 +118,8 @@ test('a room receipt shows nights, check-in and check-out', async () => {
 })
 
 test('the owner marks paid, deposit received, not paid; the list says which; the receipt follows', async () => {
-  const id = await booking({})
+  const day = Date.now() + 3 * 864e5 // the owner's list leaves out bookings long past, so this one is ahead of today
+  const id = await booking({ start: new Date(day).toISOString(), end: new Date(day + 36e5).toISOString() })
   const api = async (path, init) => (await go('/api/' + path, { ...init, headers: { 'x-edit': token, origin: O, 'content-type': 'application/json' } })).json()
   const list = async () => (await api('bookings')).rows.find((x) => x.id === id)
   assert.deepEqual([(await list()).paid, (await list()).dep, (await list()).depAsked], [false, false, 100])
